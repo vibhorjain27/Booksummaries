@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Atomic Habits — Distill</title>
+  <style>
+    :root {
+      --bg: #0f0f13;
+      --surface: #1a1a22;
+      --surface2: #22222e;
+      --border: #2e2e3e;
+      --accent: #7c6af7;
+      --accent-dim: #3d3670;
+      --accent-glow: rgba(124, 106, 247, 0.18);
+      --text: #f0eff6;
+      --text-muted: #8b8aa0;
+      --text-faint: #4e4d60;
+      --green: #34d399;
+      --green-dim: #1a4a38;
+      --amber: #fbbf24;
+      --amber-dim: #3d2e0a;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Layout shell ─────────────────────────────────────────── */
+    .shell {
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* ── Top bar ──────────────────────────────────────────────── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: rgba(15, 15, 19, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-back {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--accent);
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    .topbar-back svg { flex-shrink: 0; }
+
+    .topbar-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .topbar-share {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* ── Hero ─────────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(124, 106, 247, 0.25) 0%,
+        rgba(15, 15, 19, 0.0) 55%,
+        var(--bg) 100%
+      );
+      z-index: 1;
+    }
+
+    .hero-cover-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 30% 20%, rgba(124,106,247,0.3) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 60%, rgba(52,211,153,0.12) 0%, transparent 50%);
+      z-index: 0;
+    }
+
+    .hero-body {
+      position: relative;
+      z-index: 2;
+      padding: 28px 20px 24px;
+      display: flex;
+      gap: 18px;
+      align-items: flex-end;
+    }
+
+    .cover {
+      flex-shrink: 0;
+      width: 88px;
+      height: 128px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4c3fb5 0%, #6d5ef0 50%, #9d8ffa 100%);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 40%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 100%);
+      border-radius: 10px 10px 0 0;
+    }
+
+    .hero-meta { flex: 1; min-width: 0; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--green);
+      background: var(--green-dim);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      padding: 3px 8px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+
+    .hero-title {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.4px;
+      margin-bottom: 4px;
+    }
+
+    .hero-author {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 14px;
+    }
+
+    .stat {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .stat svg { color: var(--accent); }
+
+    /* ── Progress bar ─────────────────────────────────────────── */
+    .progress-section {
+      padding: 0 20px 20px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .progress-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .progress-pct {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .progress-track {
+      height: 5px;
+      background: var(--surface2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent) 0%, #a89bfb 100%);
+      transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ── CTA button ───────────────────────────────────────────── */
+    .cta-wrap {
+      padding: 0 20px 24px;
+    }
+
+    .btn-resume {
+      width: 100%;
+      padding: 15px;
+      border-radius: var(--radius);
+      border: none;
+      background: linear-gradient(135deg, #6c5ef0 0%, #9d8ffa 100%);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 24px rgba(124,106,247,0.4);
+      transition: opacity 0.15s, transform 0.15s;
+    }
+
+    .btn-resume:active { opacity: 0.85; transform: scale(0.98); }
+
+    .btn-resume .chapter-hint {
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.75;
+      margin-left: 2px;
+    }
+
+    /* ── Section wrapper ──────────────────────────────────────── */
+    .section {
+      padding: 0 20px 28px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Book summary card ────────────────────────────────────── */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .summary-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, var(--accent) 0%, transparent 100%);
+      border-radius: 99px 0 0 99px;
+    }
+
+    .summary-text {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    .summary-expand {
+      margin-top: 12px;
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* ── Context threads ──────────────────────────────────────── */
+    .threads-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .thread-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .thread-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Chapter list ─────────────────────────────────────────── */
+    .chapter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chapter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.15s;
+      cursor: pointer;
+    }
+
+    .chapter-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 4px 20px var(--accent-glow);
+    }
+
+    .chapter-card.completed { opacity: 0.7; }
+
+    .chapter-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 14px 12px;
+    }
+
+    .chapter-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: var(--surface2);
+      color: var(--text-muted);
+    }
+
+    .chapter-card.completed .chapter-num {
+      background: var(--green-dim);
+      color: var(--green);
+    }
+
+    .chapter-card.active .chapter-num {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .chapter-info { flex: 1; min-width: 0; }
+
+    .chapter-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chapter-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chapter-tag {
+      background: var(--surface2);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .chapter-card.active .chapter-tag {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .chapter-chevron {
+      color: var(--text-faint);
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+
+    .chapter-card.open .chapter-chevron { transform: rotate(90deg); }
+
+    .chapter-body {
+      display: none;
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .chapter-card.open .chapter-body { display: block; }
+
+    .chapter-summary {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-top: 12px;
+      margin-bottom: 12px;
+    }
+
+    .why-card {
+      background: var(--amber-dim);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .why-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+
+    .why-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 4px;
+    }
+
+    .why-text {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #d4a520;
+    }
+
+    .chapter-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-read {
+      flex: 1;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn-read:active { opacity: 0.8; }
+
+    .btn-read.secondary {
+      background: var(--surface2);
+      color: var(--text-muted);
+    }
+
+    /* ── Bottom padding for nav ───────────────────────────────── */
+    .bottom-spacer { height: 96px; }
+
+    /* ── Bottom nav ───────────────────────────────────────────── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(15, 15, 19, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 12px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: none;
+      color: var(--text-faint);
+      transition: color 0.15s;
+    }
+
+    .nav-item.active { color: var(--accent); }
+    .nav-item span { font-size: 10px; font-weight: 600; }
+
+    /* ── Responsive tweaks ────────────────────────────────────── */
+    @media (min-width: 480px) {
+      body { padding: 0 0 0 0; }
+      .shell { border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <button class="topbar-back" onclick="history.back()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+      Today
+    </button>
+    <span class="topbar-label">Reader</span>
+    <button class="topbar-share" aria-label="Share">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-cover-bg"></div>
+    <div class="hero-gradient"></div>
+    <div class="hero-body">
+      <div class="cover">📗</div>
+      <div class="hero-meta">
+        <div class="hero-badge">
+          <svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="12"/></svg>
+          Today's Distillation
+        </div>
+        <div class="hero-title">Atomic Habits</div>
+        <div class="hero-author">James Clear</div>
+        <div class="hero-stats">
+          <div class="stat">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+            58 min read
+          </div>
+          <div class="stat">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+            10 chapters
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-label">Reading progress</span>
+      <span class="progress-pct">30%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" style="width: 30%" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- Resume CTA -->
+  <div class="cta-wrap">
+    <button class="btn-resume" onclick="resumeReading()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="5 3 19 12 5 21 5 3"/>
+      </svg>
+      Resume Reading
+      <span class="chapter-hint">· Ch 4</span>
+    </button>
+  </div>
+
+  <!-- Book summary -->
+  <div class="section">
+    <div class="section-title">Book Summary</div>
+    <div class="summary-card">
+      <p class="summary-text" id="summaryText">
+        Atomic Habits reveals that meaningful change comes not from dramatic overnight transformations, but from the compound effect of tiny 1% improvements repeated daily. James Clear argues that your habits are the cumulative votes you cast for the identity you want to become — and that systems, not goals, are the true engine of lasting progress.
+      </p>
+      <button class="summary-expand" onclick="expandSummary()">Read more →</button>
+    </div>
+  </div>
+
+  <!-- Context threads -->
+  <div class="section">
+    <div class="section-title">Key Threads</div>
+    <div class="threads-list">
+      <div class="thread-chip">
+        <div class="thread-dot" style="background:#7c6af7"></div>
+        Identity-based habit formation
+      </div>
+      <div class="thread-chip">
+        <div class="thread-dot" style="background:#34d399"></div>
+        The four laws of behavior change
+      </div>
+      <div class="thread-chip">
+        <div class="thread-dot" style="background:#fbbf24"></div>
+        Environment design as a lever
+      </div>
+      <div class="thread-chip">
+        <div class="thread-dot" style="background:#f87171"></div>
+        The aggregation of marginal gains
+      </div>
+      <div class="thread-chip">
+        <div class="thread-dot" style="background:#60a5fa"></div>
+        Plateau of latent potential
+      </div>
+    </div>
+  </div>
+
+  <!-- Chapter list -->
+  <div class="section">
+    <div class="section-title">Chapters</div>
+    <div class="chapter-list" id="chapterList"></div>
+  </div>
+
+  <div class="bottom-spacer"></div>
+</div>
+
+<!-- Bottom nav -->
+<nav class="bottom-nav">
+  <button class="nav-item" onclick="navigateTo('today')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+    </svg>
+    <span>Today</span>
+  </button>
+  <button class="nav-item active" onclick="navigateTo('reader')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+    </svg>
+    <span>Reader</span>
+  </button>
+  <button class="nav-item" onclick="navigateTo('library')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+    </svg>
+    <span>Library</span>
+  </button>
+  <button class="nav-item" onclick="navigateTo('progress')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+    </svg>
+    <span>Progress</span>
+  </button>
+  <button class="nav-item" onclick="navigateTo('profile')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+    </svg>
+    <span>Profile</span>
+  </button>
+</nav>
+
+<script>
+  // ── Chapter data (mirrors DistilledChapter contract) ────────────
+  const CHAPTERS = [
+    {
+      id: 'ch1', chapterNumber: 1, estimatedMinutes: 6,
+      title: 'The Surprising Power of Atomic Habits',
+      status: 'completed',
+      summary: 'Small habits may seem insignificant day-to-day, but their compound interest accumulates into remarkable results over years. A 1% improvement every day yields a 37× gain by year-end — while a 1% decline leaves you with nearly nothing.',
+      contextWhyItMatters: 'Most people overestimate what they can do in a day and underestimate what they can do in a decade. This reframe unlocks patience.'
+    },
+    {
+      id: 'ch2', chapterNumber: 2, estimatedMinutes: 6,
+      title: 'How Your Habits Shape Your Identity',
+      status: 'completed',
+      summary: 'Outcomes-based habits chase results; identity-based habits shape who you become. Every action is a vote for the type of person you wish to be. Real change starts by asking: "Who is the kind of person that could achieve this goal?"',
+      contextWhyItMatters: 'Identity is the invisible force that sustains habits long after motivation fades — making this the most leveraged chapter in the book.'
+    },
+    {
+      id: 'ch3', chapterNumber: 3, estimatedMinutes: 5,
+      title: 'How to Build Better Habits in 4 Steps',
+      status: 'completed',
+      summary: 'All habits follow a four-stage loop: cue → craving → response → reward. Understanding this feedback cycle lets you design new habits intentionally and dismantle unwanted ones with surgical precision.',
+      contextWhyItMatters: 'The habit loop (originally from Duhigg) becomes actionable here: Clear maps each stage to a concrete intervention you can apply today.'
+    },
+    {
+      id: 'ch4', chapterNumber: 4, estimatedMinutes: 6,
+      title: 'The Man Who Didn\'t Look Right',
+      status: 'active',
+      summary: 'Implementation intentions — "I will [behavior] at [time] in [location]" — dramatically increase follow-through. The most common reason habits fail isn\'t lack of motivation but lack of clarity about when and where to act.',
+      contextWhyItMatters: 'Decades of research show specificity is the difference between vague aspiration and reliable execution. One sentence can double success rates.'
+    },
+    {
+      id: 'ch5', chapterNumber: 5, estimatedMinutes: 5,
+      title: 'The Best Way to Start a New Habit',
+      status: 'unread',
+      summary: 'Habit stacking links new behaviors to existing ones: "After I [current habit], I will [new habit]." This uses your brain\'s existing neural pathways as an anchor, dramatically reducing the friction of starting something new.',
+      contextWhyItMatters: 'No willpower required — habit stacking borrows momentum from routines already on autopilot, making adoption almost effortless.'
+    },
+    {
+      id: 'ch6', chapterNumber: 6, estimatedMinutes: 6,
+      title: 'Motivation Is Overrated; Environment Often Matters More',
+      status: 'unread',
+      summary: 'Behavior is a function of person and environment. By designing your space so the cues for good habits are obvious and cues for bad habits are invisible, you engineer better defaults without relying on willpower.',
+      contextWhyItMatters: 'The most disciplined people aren\'t fighting desire — they\'re living in environments that rarely trigger it. Design beats determination every time.'
+    },
+    {
+      id: 'ch7', chapterNumber: 7, estimatedMinutes: 5,
+      title: 'The Secret to Self-Control',
+      status: 'unread',
+      summary: 'Self-control is a short-term strategy; environment design is the long-term solution. Once a habit is encoded, a cue is enough to launch the behavior automatically. The most reliable way to quit a bad habit is to reduce exposure to the cue.',
+      contextWhyItMatters: 'Willpower is finite and unreliable. Removal of temptation — not resistance to it — is what the research actually supports.'
+    },
+    {
+      id: 'ch8', chapterNumber: 8, estimatedMinutes: 6,
+      title: 'How to Make a Habit Irresistible',
+      status: 'unread',
+      summary: 'Temptation bundling pairs a behavior you need to do with one you want to do. Dopamine is released in anticipation of reward, not just upon receiving it — meaning the craving itself is the engine. Make the anticipation vivid and the habit becomes magnetic.',
+      contextWhyItMatters: 'This chapter explains why social media is so addictive and hands you the same neurological levers to make healthy habits equally compelling.'
+    },
+    {
+      id: 'ch9', chapterNumber: 9, estimatedMinutes: 6,
+      title: 'The Role of Family and Friends in Shaping Habits',
+      status: 'unread',
+      summary: 'We unconsciously adopt the habits of three groups: the close (family/friends), the many (the tribe), and the powerful (those with status). Surrounding yourself with people whose default behaviors match your desired identity is one of the most powerful moves you can make.',
+      contextWhyItMatters: 'Environment includes people, not just spaces. This makes social circle design one of the highest-leverage habit interventions available.'
+    },
+    {
+      id: 'ch10', chapterNumber: 10, estimatedMinutes: 7,
+      title: 'How to Find and Fix the Causes of Bad Habits',
+      status: 'unread',
+      summary: 'Every craving is a surface manifestation of a deeper motive — reducing uncertainty, gaining social acceptance, achieving status. Bad habits are often just the wrong solutions to legitimate needs. Finding better solutions to those same needs is the path out.',
+      contextWhyItMatters: 'This reframe makes quitting feel less like deprivation and more like upgrading — a crucial psychological shift for lasting change.'
+    }
+  ];
+
+  // State
+  let openChapter = null;
+  const completedIds = new Set(['ch1', 'ch2', 'ch3']);
+
+  function renderChapters() {
+    const list = document.getElementById('chapterList');
+    list.innerHTML = '';
+    CHAPTERS.forEach(ch => {
+      const isCompleted = completedIds.has(ch.id);
+      const isActive = ch.status === 'active';
+      const isOpen = openChapter === ch.id;
+
+      const card = document.createElement('div');
+      card.className = [
+        'chapter-card',
+        isCompleted ? 'completed' : '',
+        isActive ? 'active' : '',
+        isOpen ? 'open' : ''
+      ].filter(Boolean).join(' ');
+      card.dataset.id = ch.id;
+
+      const numContent = isCompleted
+        ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+        : ch.chapterNumber;
+
+      const tagLabel = isCompleted ? 'Done' : isActive ? 'Current' : `${ch.estimatedMinutes} min`;
+
+      card.innerHTML = `
+        <div class="chapter-header">
+          <div class="chapter-num">${numContent}</div>
+          <div class="chapter-info">
+            <div class="chapter-title">${ch.title}</div>
+            <div class="chapter-meta">
+              <span class="chapter-tag">${tagLabel}</span>
+              ${!isCompleted ? `<span>${ch.estimatedMinutes} min</span>` : ''}
+            </div>
+          </div>
+          <svg class="chapter-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </div>
+        <div class="chapter-body">
+          <p class="chapter-summary">${ch.summary}</p>
+          <div class="why-card">
+            <div class="why-icon">💡</div>
+            <div>
+              <div class="why-label">Why it matters</div>
+              <div class="why-text">${ch.contextWhyItMatters}</div>
+            </div>
+          </div>
+          <div class="chapter-actions">
+            ${isCompleted
+              ? `<button class="btn-read secondary" onclick="event.stopPropagation(); rereadChapter('${ch.id}')">Re-read</button>`
+              : `<button class="btn-read" onclick="event.stopPropagation(); startChapter('${ch.id}')">${isActive ? 'Resume' : 'Start chapter'}</button>`
+            }
+          </div>
+        </div>
+      `;
+
+      card.addEventListener('click', () => toggleChapter(ch.id));
+      list.appendChild(card);
+    });
+  }
+
+  function toggleChapter(id) {
+    openChapter = openChapter === id ? null : id;
+    renderChapters();
+  }
+
+  function startChapter(id) {
+    alert(`Opening chapter reader for: ${CHAPTERS.find(c => c.id === id)?.title}`);
+  }
+
+  function rereadChapter(id) {
+    alert(`Re-reading: ${CHAPTERS.find(c => c.id === id)?.title}`);
+  }
+
+  function resumeReading() {
+    const active = CHAPTERS.find(c => c.status === 'active');
+    if (active) startChapter(active.id);
+  }
+
+  function expandSummary() {
+    const el = document.getElementById('summaryText');
+    el.innerHTML = `Atomic Habits reveals that meaningful change comes not from dramatic overnight transformations, but from the compound effect of tiny 1% improvements repeated daily. James Clear argues that your habits are the cumulative votes you cast for the identity you want to become — and that systems, not goals, are the true engine of lasting progress.
+    <br><br>
+    The book is built around a four-law framework for building good habits and breaking bad ones: make it obvious, make it attractive, make it easy, and make it satisfying. Each law maps to a stage in the habit loop — cue, craving, response, and reward — giving readers a complete toolkit for engineering lasting behavioral change from the inside out.`;
+    document.querySelector('.summary-expand').style.display = 'none';
+  }
+
+  function navigateTo(tab) {
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    if (tab !== 'reader') {
+      console.log(`Navigate to: ${tab}`);
+    }
+  }
+
+  // Init
+  renderChapters();
+</script>
+</body>
+</html>
